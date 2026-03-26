@@ -1,0 +1,22 @@
+#! /bin/bash
+
+prep_env(){
+	if [ -w "/dev/shm" ]; then
+		LOG_DIR="/dev/shm/.leap_$(date +%s)"
+	else
+		LOG_DIR="/tmp/.leap_$(date +%s)"
+	fi
+	mkdir -p "$LOG_DIR"
+
+	export LOG_DIR
+}
+
+check_dependencies(){
+	local tools=("grep" "sed" "awk" "find" "ip" "ss")
+	for tool in "${tools[@]}"; do
+		if ! command -v "$tool" >/dev/null 2>&1; then
+			echo "[!] Warning: Critical tool '$tool' not found. Expect module failures."
+		fi
+	done
+}
+
