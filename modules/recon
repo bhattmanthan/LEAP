@@ -1,9 +1,9 @@
 #! /bin/bash
 
-LOG_PATH="/tmp/.leap_logs/recon.txt"
+LOG_PATH="$LOG_DIR/recon.txt"
 
 get_users(){
-
+        echo -e "${YELLOW}[+] Gathering User Accounts...${RESET}"
         echo -e "\n[+] User Accounts (with SHELLs): ">>"$LOG_PATH"
         grep -E '(/bin/bash|/bin/sh|/bin/zsh)' /etc/passwd >> "$LOG_PATH"
         echo -e "\n[+] Currently Logged In: ">>"$LOG_PATH"
@@ -13,7 +13,7 @@ get_users(){
 mkdir -p "$(dirname "$LOG_PATH")"
 
 get_kernel_and_os_info(){
-
+        echo -e "${YELLOW}[+] Gathering Kernel & OS Info...${RESET}"
         echo -e "\n[+] Kernel & OS Info:" >> "$LOG_PATH"
         echo -e "uname -a \n" >> "$LOG_PATH" 2>/dev/null
         cat /etc/os-release >> "$LOG_PATH" 2>/dev/null
@@ -21,7 +21,7 @@ get_kernel_and_os_info(){
 }
 
 get_env_info(){
-
+        echo -e "${YELLOW}[+] Gathering Environment Info...${RESET}"
         echo -e "\n[+] Enviornment Info:" >> "$LOG_PATH"
         echo "Current User: $(whoami)" >> "$LOG_PATH"
         echo "Privileges: $(id)" >> "$LOG_PATH"
@@ -31,10 +31,15 @@ get_env_info(){
 }
 
 get_packages_info(){
-
+        echo -e "${YELLOW}[+] Enumerating Packages & Tools...${RESET}"
         echo -e "\n[+] Interesting Packages/Tools: " >> "$LOG_PATH"
         for tool in gcc g++ python python3 perl ruby wget curl nmap nc socat; do
                 command -v "$tool" >> "$LOG_PATH"
 done
 
 }
+
+get_users
+get_kernel_and_os_info
+get_env_info
+get_packages_info

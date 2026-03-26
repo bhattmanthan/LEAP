@@ -15,7 +15,7 @@ check_dependencies(){
 	local tools=("grep" "sed" "awk" "find" "ip" "ss")
 	for tool in "${tools[@]}"; do
 		if ! command -v "$tool" >/dev/null 2>&1; then
-			echo "[!] Warning: Critical tool '$tool' not found. Expect module failures."
+			echo -e "${RED}[!] Warning: Critical tool '$tool' not found. Expect module failures.${RESET}"
 		fi
 	done
 }

@@ -1,4 +1,5 @@
 #! /bin/bash
+set -euo pipefail
 
 trap 'run_module stealth; exit' SIGINT SIGTERM
 
@@ -8,16 +9,17 @@ source core/env_prep
 VERSION="1.1.0"
 ATTACKER_IP="10.10.10.10" #Your IP Address
 ATTACKER_PORT="8080"
+export ATTACKER_IP ATTACKER_PORT
 
 banner() {
-    echo -e "\e[32m"
+    echo -e "${GREEN}"
     echo "  _      ______          _____  "
     echo " | |    |  ____|   /\   |  __ \ "
     echo " | |    | |__     /  \  | |__) |"
     echo " | |    |  __|   / /\ \ |  ___/ "
     echo " | |____| |____ / ____ \| |     "
     echo " |______|______/_/    \_\_|     "
-    echo -e "   Linux Enumeration & Persistence Framework v$VERSION\e[0m\n"
+    echo -e "   Linux Enumeration & Persistence Framework v$VERSION${RESET}\n"
 }
 
 usage(){
@@ -32,17 +34,17 @@ usage(){
     	exit 1
 }
 
-ru_module(){
+run_module(){
 	local mod=$1
-	echo -e "\e[34m[*] Loading Module: $mod\e[0m"
+	echo -e "${BLUE}[*] Loading Module: $mod${RESET}"
 	if [ -f "modules/$mod" ]; then
 		source "modules/$mod"
 	else
-		echo -e "\e[31m[!] ERROR: module/$mod not found.\e[0m"
+		echo -e "${RED}[!] ERROR: modules/$mod not found.${RESET}"
 	fi
 }
 
-if [$# -eq 0 ]; then usage; fi
+if [ $# -eq 0 ]; then usage; fi
 
 banner
 prep_env
@@ -67,5 +69,5 @@ while getopts "arecnxs" opt; do
 		*) usage ;;
 	esac
 done
-echo -e "\n\e[32m[+] L.E.A.P. Execution Cycle Finished.\e[0m"
+echo -e "\n${GREEN}[+] L.E.A.P. Execution Cycle Finished.${RESET}"
 
