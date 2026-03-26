@@ -1,0 +1,52 @@
+#! /bin/bash
+
+LOG_PATH="/tmp/.leap_logs/container.txt"
+
+detect_containers(){
+	echo -e "\n[+] Container Detection" >> "$LOG_PATH"
+	if grep -qa 'docker\|lxc\|kubepods' /proc/1/cgroup 2>/dev/null; then
+		echo "[!] ALERT: Container runtime detected in /proc/1/cgroup" >> "$LOG_PATH"
+	fi
+	
+	if grep -q "docker" /proc/self/mountinfo 2>/dev/null; then
+		echo "[!] ALERT: Docker mount signatures found in mountinfo" >> "$LOG_PATH"
+	fi
+
+	if [ -f /.dockerenv ]; then
+		echo "[!] INFO: .dockerenv file found" >> "$LOG_PATH"
+	fi
+}
+
+check_privileged_status(){
+	echo -e "\n[+] Checking Privileged Escape Vectors" >> "$LOG_PATH"
+
+	local capeff=$(grep "CapEff" /proc/self/statu | awk '{print $2}')
+	echo "Current CapEff Mask: $capeff" >> "$LOG_PATH"
+
+	if [[ "$capeff" == "0000003fffffffff" || "$capeff" == "0000001fffffffff" ]]; then #0000003fffffffff -> Privileged 
+		echo "[!!!] CRITICAL: Container appears to be PRIVILEGED" >> "$LOG_PATH"
+	fi
+
+	if ls /dev/sd* /dev/vd* >/dev/null 2>&1; then
+		echo "[!!!] CRITICAL: Host Drive Devices (/dev/sdX) are visible inside container" >> "$LOG_PATH"
+	fi
+}
+
+check_mount_vulns(){
+	echo -e "\n[+] Checking for Dangerous Mount" >> "$LOG_PATH"
+	if [ -S /va/run/docker.sock ] || [ -S /run/docker.sock ]; then
+		echo "[!!!] CRITICAL: Docker Socket Found" >> "$LOG_PATH"
+	fi
+	egrep -i "(/etc/shadow|/etc/passwd|/root|/.ssh)" /proc/mounts 2>/dev/null >> "$LOG_PATH"
+}
+
+get_container_secrets(){
+	echo -e "\n[+] Searching for Container Environments" >> "$LOG_PATH"
+	printenv | grep -Ei "key|pass|token|db_|config" >> "$LOG_PATH"
+}
+
+detect_container
+check_privileged_status
+check_mount_vulns
+get_container_secrets
+
