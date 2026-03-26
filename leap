@@ -1,5 +1,4 @@
 #! /bin/bash
-set -euo pipefail
 
 trap 'run_module stealth; exit' SIGINT SIGTERM
 

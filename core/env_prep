@@ -1,12 +1,19 @@
 #! /bin/bash
 
 prep_env(){
+	local base="/tmp"
 	if [ -w "/dev/shm" ]; then
-		LOG_DIR="/dev/shm/.leap_$(date +%s)"
-	else
-		LOG_DIR="/tmp/.leap_$(date +%s)"
+		base="/dev/shm"
 	fi
-	mkdir -p "$LOG_DIR"
+
+	local recent_dir=$(find "$base" -maxdepth 1 -type d -name ".leap_*" -mmin -30 2>/dev/null | sort -n | tail -n 1)
+
+	if [ -n "$recent_dir" ]; then
+		LOG_DIR="$recent_dir"
+	else
+		LOG_DIR="$base/.leap_$(date +%s)"
+		mkdir -p "$LOG_DIR"
+	fi
 
 	export LOG_DIR
 }
