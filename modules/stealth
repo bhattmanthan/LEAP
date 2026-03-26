@@ -1,0 +1,5 @@
+#! /bin/bash
+
+LOG_PATH="/tmp/.leap_logs/stealth.txt"
+
+
